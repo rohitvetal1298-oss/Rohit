@@ -1,0 +1,40 @@
+name: JarvisYT optional autopilot
+on:
+  schedule:
+    - cron: '0 6,9 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: yt-state-autopilot
+  cancel-in-progress: false
+jobs:
+  optional:
+    if: ${{ vars.YT_AUTOPILOT == 'true' && vars.YT_PAUSED != 'true' }}
+    runs-on: ubuntu-latest
+    env:
+      YT_PAUSED: ${{ vars.YT_PAUSED }}
+      YT_AUTOPILOT: ${{ vars.YT_AUTOPILOT }}
+      GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - name: Kill switch gate
+        run: if [ "$YT_PAUSED" = "true" ]; then echo '[JarvisYT] paused'; exit 0; fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Restore yt-state topics
+        run: |
+          git fetch origin yt-state || true
+          for f in used_topics.json uploads_log.json analytics.json learning_feedback.json; do git show "origin/yt-state:$f" > "$f" 2>/dev/null || rm -f "$f"; done
+          git checkout origin/yt-state -- queue 2>/dev/null || true
+      - run: pip install requests
+      - run: python scripts/cloud_storyboard.py
+      - name: Persist queue and used topics
+        if: success()
+        run: |
+          mkdir -p state queue
+          [ ! -f used_topics.json ] || cp used_topics.json state/
+          cp -a queue state/queue
+          bash scripts/push_state.sh state 'Update JarvisYT autopilot state'

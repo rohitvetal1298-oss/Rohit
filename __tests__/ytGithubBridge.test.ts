@@ -1,0 +1,5 @@
+import { compactStoryboard, githubHeaders, matchRenderRun, withinDispatchLimit } from '../src/lib/ytStudio/githubBridge';
+test('bridge uses required GitHub headers',()=>{const h=githubHeaders('secret');expect(h.Authorization).toBe('Bearer secret');expect(h.Accept).toBe('application/vnd.github+json');expect(h['X-GitHub-Api-Version']).toBe('2022-11-28');});
+test('compact storyboard serializes required dispatch metadata',()=>{const s:any={job_id:'x',fingerprint:'a',caption_mode:'devanagari',title:'t',description:'',tags:[],hashtags:[],hook_style:'h',publish_slot:'18:00',criticPassed:true,scenes:[]};expect(JSON.parse(compactStoryboard(s)).criticPassed).toBe(true);});
+test('30KB dispatch limit is enforced',()=>{expect(withinDispatchLimit('x'.repeat(30*1024))).toBe(true);expect(withinDispatchLimit('x'.repeat(30*1024+1))).toBe(false);});
+test('workflow run matches display_title, not first run',()=>{const runs=[{display_title:'other'},{display_title:'render-job-1'}];expect(matchRenderRun(runs,'job-1')).toBe(runs[1]);});

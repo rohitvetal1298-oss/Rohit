@@ -1,0 +1,38 @@
+name: JarvisYT analytics
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+    - cron: '0 16 * * *' # daily summary window at 21:30 IST
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: yt-state
+  cancel-in-progress: false
+jobs:
+  analytics:
+    if: ${{ vars.YT_PAUSED != 'true' }}
+    runs-on: ubuntu-latest
+    env:
+      YT_PAUSED: ${{ vars.YT_PAUSED }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+      TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+    steps:
+      - name: Kill switch gate
+        run: if [ "$YT_PAUSED" = "true" ]; then echo '[JarvisYT] paused'; exit 0; fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -r scripts/requirements-yt.txt
+      - name: Restore yt-state
+        run: |
+          git fetch origin yt-state || true
+          mkdir -p state
+          for f in used_topics.json uploads_log.json analytics.json learning_feedback.json; do git show "origin/yt-state:$f" > "state/$f" 2>/dev/null || rm -f "state/$f"; done
+      - run: python scripts/yt_analytics.py
+      - name: Commit state to yt-state
+        if: always()
+        run: bash scripts/push_state.sh state 'Update JarvisYT analytics'

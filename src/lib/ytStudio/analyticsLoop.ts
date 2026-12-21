@@ -1,0 +1,5 @@
+import { pausedGuard } from './ytGuard';
+import { loadLearning, mergeLearning, saveLearning } from './ytLearning';
+import { readStateFile } from './githubBridge';
+import { notify } from './notify';
+export async function syncAnalytics():Promise<{ok:boolean;reason?:string}>{if(await pausedGuard('analytics sync'))return {ok:false,reason:'paused'};const [analytics,feedback]=await Promise.all([readStateFile('analytics.json'),readStateFile('learning_feedback.json')]);if(!analytics&&!feedback)return {ok:false,reason:'cloud state unavailable'};const local=await loadLearning();const merged=mergeLearning(local,{avoidHookStyles:feedback?.avoidHookStyles||feedback?.avoid_hook_styles||[],sharpenBeat1:feedback?.sharpenBeat1||feedback?.sharpen_beat_1,followUpQueue:feedback?.followUpQueue||feedback?.follow_up_queue,lastSyncedAt:Date.now()},Date.now());const ok=await saveLearning(merged);const rows=analytics&&typeof analytics==='object'?Object.keys(analytics).length:0;await notify(`Analytics synced. Videos tracked: ${rows}. Avoid hook styles: ${merged.avoidHookStyles.length}. Follow-up topics queued: ${merged.followUpQueue.length}.`);return {ok};}

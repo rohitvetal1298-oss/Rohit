@@ -1,0 +1,151 @@
+{
+  "job_id": "yt-dry-run-sample",
+  "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "caption_mode": "devanagari",
+  "title": "खाली किले का दाँव",
+  "description": "एक मौलिक रहस्य कहानी।",
+  "tags": [
+    "history",
+    "mystery"
+  ],
+  "hashtags": [
+    "#इतिहास",
+    "#रहस्य"
+  ],
+  "hook_style": "impossible-action",
+  "publish_slot": "18:00",
+  "criticPassed": true,
+  "scenes": [
+    {
+      "i": 1,
+      "beat": 1,
+      "dur": 3.5,
+      "narration": "एक सेनापति ने दुश्मन के सामने दरवाज़े खोल दिए।",
+      "image_prompt": "A dramatic historical mystery scene, cinematic composition, low-poly 3D historical/sci-fi world with expressive 2D paper-cutout cartoon characters, bold dark outlines, dramatic lighting, vertical 9:16, no text",
+      "hud": [
+        {
+          "text": "GATES: OPEN",
+          "from": 0.5,
+          "to": 3.2
+        }
+      ]
+    },
+    {
+      "i": 2,
+      "beat": 2,
+      "dur": 3.5,
+      "narration": "सामने डेढ़ लाख की फ़ौज खड़ी थी।",
+      "image_prompt": "A dramatic historical mystery scene, cinematic composition, low-poly 3D historical/sci-fi world with expressive 2D paper-cutout cartoon characters, bold dark outlines, dramatic lighting, vertical 9:16, no text",
+      "hud": [
+        {
+          "text": "ARMY: 1,50,000",
+          "from": 0.5,
+          "to": 3.2
+        }
+      ]
+    },
+    {
+      "i": 3,
+      "beat": 2,
+      "dur": 3.5,
+      "narration": "चुपचाप और उसने सैनिकों को छिप जाने को कहा।",
+      "image_prompt": "A dramatic historical mystery scene, cinematic composition, low-poly 3D historical/sci-fi world with expressive 2D paper-cutout cartoon characters, bold dark outlines, dramatic lighting, vertical 9:16, no text",
+      "hud": []
+    },
+    {
+      "i": 4,
+      "beat": 2,
+      "dur": 3.5,
+      "narration": "कुछ लोग आराम से सड़क पर झाड़ू लगाने लगे।",
+      "image_prompt": "A dramatic historical mystery scene, cinematic composition, low-poly 3D historical/sci-fi world with expressive 2D paper-cutout cartoon characters, bold dark outlines, dramatic lighting, vertical 9:16, no text",
+      "hud": []
+    },
+    {
+      "i": 5,
+      "beat": 2,
+      "dur": 3.5,
+      "narration": "मुस्कुराता हुआ खुद वो दीवार पर बैठकर वीणा बजाने लगा।",
+      "image_prompt": "A dramatic historical mystery scene, cinematic composition, low-poly 3D historical/sci-fi world with expressive 2D paper-cutout cartoon characters, bold dark outlines, dramatic lighting, vertical 9:16, no text",
+      "hud": []
+    },
+    {
+      "i": 6,
+      "beat": 2,
+      "dur": 3.5,
+      "narration": "एक भी तीर कमान पर नहीं चढ़ाया गया।",
+      "image_prompt": "A dramatic historical mystery scene, cinematic composition, low-poly 3D historical/sci-fi world with expressive 2D paper-cutout cartoon characters, bold dark outlines, dramatic lighting, vertical 9:16, no text",
+      "hud": [
+        {
+          "text": "तीर: 0",
+          "from": 0.5,
+          "to": 3.2
+        }
+      ]
+    },
+    {
+      "i": 7,
+      "beat": 3,
+      "dur": 3.5,
+      "narration": "दुश्मन जानता था कि ये आदमी कितना चालाक है।",
+      "image_prompt": "A dramatic historical mystery scene, cinematic composition, low-poly 3D historical/sci-fi world with expressive 2D paper-cutout cartoon characters, bold dark outlines, dramatic lighting, vertical 9:16, no text",
+      "hud": []
+    },
+    {
+      "i": 8,
+      "beat": 3,
+      "dur": 3.5,
+      "narration": "वो बिना सोचे कभी कोई कदम नहीं उठाता था।",
+      "image_prompt": "A dramatic historical mystery scene, cinematic composition, low-poly 3D historical/sci-fi world with expressive 2D paper-cutout cartoon characters, bold dark outlines, dramatic lighting, vertical 9:16, no text",
+      "hud": []
+    },
+    {
+      "i": 9,
+      "beat": 4,
+      "dur": 3.5,
+      "narration": "अचानक फ़ौज रुक गई और सन्नाटा छा गया।",
+      "image_prompt": "A dramatic historical mystery scene, cinematic composition, low-poly 3D historical/sci-fi world with expressive 2D paper-cutout cartoon characters, bold dark outlines, dramatic lighting, vertical 9:16, no text",
+      "hud": []
+    },
+    {
+      "i": 10,
+      "beat": 4,
+      "dur": 3.5,
+      "narration": "वीणा की धुन में ज़रा भी घबराहट नहीं थी।",
+      "image_prompt": "A dramatic historical mystery scene, cinematic composition, low-poly 3D historical/sci-fi world with expressive 2D paper-cutout cartoon characters, bold dark outlines, dramatic lighting, vertical 9:16, no text",
+      "hud": []
+    },
+    {
+      "i": 11,
+      "beat": 4,
+      "dur": 3.5,
+      "narration": "घंटों तक दुश्मन ने हर दीवार और हर गली को घूरा।",
+      "image_prompt": "A dramatic historical mystery scene, cinematic composition, low-poly 3D historical/sci-fi world with expressive 2D paper-cutout cartoon characters, bold dark outlines, dramatic lighting, vertical 9:16, no text",
+      "hud": []
+    },
+    {
+      "i": 12,
+      "beat": 5,
+      "dur": 3.5,
+      "narration": "सच ये था कि किले में फ़ौज थी ही नहीं।",
+      "image_prompt": "A dramatic historical mystery scene, cinematic composition, low-poly 3D historical/sci-fi world with expressive 2D paper-cutout cartoon characters, bold dark outlines, dramatic lighting, vertical 9:16, no text",
+      "hud": []
+    },
+    {
+      "i": 13,
+      "beat": 5,
+      "dur": 3.5,
+      "narration": "डर इतना गहरा था कि दुश्मन लौट गया।",
+      "image_prompt": "A dramatic historical mystery scene, cinematic composition, low-poly 3D historical/sci-fi world with expressive 2D paper-cutout cartoon characters, bold dark outlines, dramatic lighting, vertical 9:16, no text",
+      "hud": []
+    },
+    {
+      "i": 14,
+      "beat": 5,
+      "dur": 3.5,
+      "narration": "कभी कभी आपकी साख ही सबसे बड़ी सेना होती है।",
+      "image_prompt": "A dramatic historical mystery scene, cinematic composition, low-poly 3D historical/sci-fi world with expressive 2D paper-cutout cartoon characters, bold dark outlines, dramatic lighting, vertical 9:16, no text",
+      "hud": []
+    }
+  ],
+  "reveal_scene": 12
+}

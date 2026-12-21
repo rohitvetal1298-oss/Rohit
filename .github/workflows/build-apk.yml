@@ -1,0 +1,54 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install JS dependencies
+        # npm install (not ci): package.json gained the Telegram library; refresh the lock file by committing the one this creates
+        run: npm install --no-audit --no-fund
+
+      - name: Run Jest unit tests
+        run: npm test -- --runInBand --ci
+
+      - name: Run TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: Fetch offline voice stack (sherpa libs + voices)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rsync bzip2
+          bash scripts/fetch-tts.sh
+
+      - name: Build release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AmitAI-apk
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error

@@ -1,0 +1,58 @@
+name: render-short
+run-name: render-${{ inputs.job_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      job_id: { description: 'unique job id', required: true, type: string }
+      storyboard: { description: 'minified storyboard JSON', required: true, type: string }
+permissions:
+  contents: write
+concurrency:
+  group: yt-state
+  cancel-in-progress: false
+jobs:
+  render:
+    if: ${{ vars.YT_PAUSED != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      STORYBOARD_JSON: ${{ inputs.storyboard }}
+      JOB_ID: ${{ inputs.job_id }}
+      YT_PAUSED: ${{ vars.YT_PAUSED }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+      TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+    steps:
+      - name: Kill switch gate
+        run: if [ "$YT_PAUSED" = "true" ]; then echo '[JarvisYT] paused'; exit 0; fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Restore persistent yt-state
+        run: |
+          mkdir -p state
+          git fetch origin yt-state || true
+          for f in used_topics.json uploads_log.json analytics.json learning_feedback.json; do git show "origin/yt-state:$f" > "state/$f" 2>/dev/null || rm -f "state/$f"; done
+      - name: Install system media dependencies
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-extra
+      - name: Install Python dependencies
+        run: pip install -r scripts/requirements-yt.txt
+      - name: Render and upload
+        run: python scripts/render_short.py
+      - name: Telegram alert if the job failed before the renderer could report
+        if: failure()
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: |
+          [ -n "$TG_BOT_TOKEN" ] && [ -n "$TG_CHAT_ID" ] && [ ! -f /tmp/jarvis_notified ] || exit 0
+          curl -sS --max-time 15 "https://api.telegram.org/bot$TG_BOT_TOKEN/sendMessage" --form-string "chat_id=$TG_CHAT_ID" --form-string "text=JarvisYT render FAILED: job $JOB_ID. $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null || true
+      - name: Commit persistent state
+        if: always()
+        run: bash scripts/push_state.sh state 'Update JarvisYT state'
+      - name: Cleanup generated media
+        if: always()
+        run: rm -rf work/ out/

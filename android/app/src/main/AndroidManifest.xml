@@ -1,0 +1,248 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Live location: "yahan se ... kitni door", "aaspas hotel". Asked at runtime, only while the app is in use. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Lets the wake word open Voice mode over the lock screen, like an incoming call. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Screen time (top apps): a special "Usage access" switch the user turns on in system settings. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <queries>
+        <package android:name="com.openai.chatgpt" />
+        <!-- Shizuku package visibility for installed/running state checks. -->
+        <package android:name="moe.shizuku.privileged.api" />
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <!-- Action Mode: list launchable apps (Android 11+ package visibility). -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+      android:name=".MainApplication"
+      android:label="@string/app_name"
+      android:icon="@mipmap/ic_launcher"
+      android:roundIcon="@mipmap/ic_launcher_round"
+      android:allowBackup="false"
+      android:theme="@style/AppTheme"
+      android:usesCleartextTraffic="${usesCleartextTraffic}"
+      android:networkSecurityConfig="@xml/network_security_config"
+      android:supportsRtl="true">
+      <activity
+        android:name=".MainActivity"
+        android:label="@string/app_name"
+        android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+        android:launchMode="singleTask"
+        android:windowSoftInputMode="adjustResize"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+
+        <!-- Gmail sign-in: Google redirects the browser back here -->
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="com.amit.ai" />
+        </intent-filter>
+
+        <!-- Share to AmitAI: text from any app -->
+        <intent-filter>
+            <action android:name="android.intent.action.SEND" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:mimeType="text/plain" />
+        </intent-filter>
+        <!-- Share to AmitAI: one or many images -->
+        <intent-filter>
+            <action android:name="android.intent.action.SEND" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:mimeType="image/*" />
+        </intent-filter>
+        <intent-filter>
+            <action android:name="android.intent.action.SEND_MULTIPLE" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:mimeType="image/*" />
+        </intent-filter>
+        <!-- Select text → Process text → AmitAI -->
+        <intent-filter>
+            <action android:name="android.intent.action.PROCESS_TEXT" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:mimeType="text/plain" />
+        </intent-filter>
+      </activity>
+
+      <!-- Native Live Voice Mode screen for the local ChatMock proxy (Termux). -->
+      <activity
+        android:name=".ChatMockVoiceActivity"
+        android:label="ChatMock Voice"
+        android:exported="true"
+        android:launchMode="singleTop"
+        android:windowSoftInputMode="adjustResize" />
+
+      <receiver
+        android:name=".ScheduleReceiver"
+        android:exported="false" />
+
+      <!-- Keeps web research running while the app is in the background. -->
+      <service
+        android:name=".ResearchService"
+        android:exported="false"
+        android:foregroundServiceType="dataSync" />
+
+      <!-- Web agent human handoff: translucent overlay that temporarily hosts the live WebView for a CAPTCHA / login. -->
+      <activity
+        android:name=".webagent.WebHandoffActivity"
+        android:exported="false"
+        android:theme="@android:style/Theme.Translucent.NoTitleBar"
+        android:launchMode="singleTask"
+        android:taskAffinity=""
+        android:excludeFromRecents="true"
+        android:windowSoftInputMode="adjustResize"
+        android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode" />
+
+      <!-- Autonomous Web Agent: hosts the offscreen WebView and shows the "Step N/10" card
+           while Jarvis browses a site in the background. Not exported; started only by the app. -->
+      <service
+        android:name=".webagent.BackgroundWebAgentService"
+        android:exported="false"
+        android:foregroundServiceType="dataSync" />
+
+      <service
+        android:name=".ScheduleTaskService"
+        android:exported="false" />
+
+      <!-- Local MCP tool server: keeps 127.0.0.1:8140 answering while AmitAI
+           is backgrounded, so the opencode agent can call the app's tools. -->
+      <service
+        android:name=".McpService"
+        android:exported="false"
+        android:foregroundServiceType="specialUse">
+        <property
+          android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+          android:value="Local loopback server exposing प्रथम tools to the on-device opencode agent" />
+      </service>
+
+      <service
+        android:name=".WakeWordService"
+        android:exported="false"
+        android:foregroundServiceType="microphone" />
+      <!-- Voice mode call service keeps background STT and TTS eligible. -->
+      <service
+        android:name=".VoiceCallService"
+        android:exported="false"
+        android:foregroundServiceType="microphone|mediaPlayback" />
+      <!-- Keeps JS timers alive while a voice call is in the background. -->
+      <service
+        android:name=".CallKeepAliveService"
+        android:exported="false" />
+      <!-- Notification access: lets the assistant summarise notifications / find OTPs.
+           Bound by Android itself, and only after the user enables it in system settings. -->
+      <service
+        android:name=".AmitNotificationListener"
+        android:exported="true"
+        android:label="@string/app_name"
+        android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+        <intent-filter>
+          <action android:name="android.service.notification.NotificationListenerService" />
+        </intent-filter>
+      </service>
+      <service
+        android:name=".BubbleService"
+        android:exported="false" />
+
+      <!-- ===================== Action Mode =====================
+           Accessibility service: bound by Android itself, only after the user
+           enables "प्रथम Action Mode" in Settings › Accessibility. The
+           BIND_ACCESSIBILITY_SERVICE permission is what stops any other app
+           from binding to it. Never exported without that guard. -->
+      <service
+        android:name=".automation.AmitAccessibilityService"
+        android:exported="true"
+        android:label="@string/accessibility_service_label"
+        android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+        <intent-filter>
+          <action android:name="android.accessibilityservice.AccessibilityService" />
+        </intent-filter>
+        <meta-data
+          android:name="android.accessibilityservice"
+          android:resource="@xml/accessibility_service_config" />
+      </service>
+
+      <!-- Temporary read-only screen reader. It is enabled only around an explicit request. -->
+      <service
+        android:name=".automation.ScreenReaderAccessibilityService"
+        android:exported="true"
+        android:label="@string/screen_reader_accessibility_label"
+        android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+        <intent-filter>
+          <action android:name="android.accessibilityservice.AccessibilityService" />
+        </intent-filter>
+        <meta-data
+          android:name="android.accessibilityservice"
+          android:resource="@xml/screen_reader_accessibility_config" />
+      </service>
+
+      <!-- Keeps the process unfrozen while Action Mode drives another app, and
+           carries the ongoing "acting on screen" card with its Stop button. -->
+      <service
+        android:name=".automation.AutomationService"
+        android:exported="false"
+        android:foregroundServiceType="specialUse">
+        <property
+          android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+          android:value="User-initiated on-device UI automation session (Android accessibility service)" />
+      </service>
+      <receiver
+        android:name=".BootReceiver"
+        android:exported="true"
+        android:enabled="true">
+        <intent-filter>
+          <action android:name="android.intent.action.BOOT_COMPLETED" />
+          <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+          <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+        </intent-filter>
+      </receiver>
+      <!-- Shizuku API bootstrap provider; authority follows the resolved applicationId. -->
+      <provider
+        android:name="rikka.shizuku.ShizukuProvider"
+        android:authorities="${applicationId}.shizuku"
+        android:multiprocess="false"
+        android:enabled="true"
+        android:exported="true"
+        android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+      <provider
+        android:name=".AmitFileProvider"
+        android:authorities="${applicationId}.talkfile"
+        android:exported="false"
+        android:grantUriPermissions="true">
+        <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/talk_file_paths" />
+      </provider>
+    </application>
+</manifest>
